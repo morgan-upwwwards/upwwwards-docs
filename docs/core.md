@@ -299,6 +299,8 @@ Up.patch(MyScroll)
 Up.set(adapterConfig)
 ```
 
+Matches when the registered class is the direct parent of `PluginClass`, or is already `PluginClass` (safe to call again). Otherwise warns and does nothing.
+
 Deep imports exist for Transmitter / Scroll / Anime / Puppeteer / Synthra — not for Observer / Screen (barrel `upwwwards/plugins` only). See [compatibility — exports](compatibility.md#package-exports).
 
 ### Adapter extras
