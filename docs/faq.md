@@ -18,7 +18,7 @@ Install the peer (`lenis`, `gsap`, `three`, …) for that plugin.
 
 ### Missing peer (`gsap` / `lenis` / `three`)
 
-Lazy plugins load peers on **first real use**. If the package is not installed, that first call fails (import / runtime error). Install the peer, but **do not** import it at runtime in your app (except `import type`) — use `Up.Anime` / `Up.Scroll` / `Up.Synthra` only, or you can break build-time lazy optimization. Fix:
+Lazy plugins load peers on **first real use**. If the package is not installed, that first call logs a load error and skips the queued callbacks. `LOAD` still runs. Install the peer, but **do not** import it at runtime in your app (except `import type`) — use `Up.Anime` / `Up.Scroll` / `Up.Synthra` only, or you can break build-time lazy optimization. Fix:
 
 ```bash
 npm install gsap    # Anime

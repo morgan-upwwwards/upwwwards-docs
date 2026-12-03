@@ -73,7 +73,9 @@ Plugins with a **peer** need that package installed — see the [FAQ](faq.md#mis
 
 **Lazy** plugins load their heavy dependency on first real use (first `workspace`, not at `Up.set`). Scroll, Anime, and Synthra are lazy; their peers (`lenis`, `gsap`, `three`) are only imported at that point — through the plugin, not via a direct app import. Scroll’s shared Lenis instance starts in `drive()` (`autodrive` calls it on the first `LIFE`) — [Scroll](plugins/scroll.md).
 
-Until that first load **and** the Thread flush of queued `workspace` callbacks both finish, further `workspace` / `sub` calls stay queued (including calls made during the flush). Only then is `workspace` rewritten to a sync fast-path. The promise returned by `workspace` (and registered with `App.addWait`) covers load **and** flush.
+Until that first load **and** the Thread flush of queued `workspace` callbacks both finish, further `workspace` / `sub` calls stay queued (including calls made during the flush). Only then is `workspace` rewritten to a sync fast-path. The promise returned by `workspace` (and registered with `App.addWait`) covers load **and** flush. If the import fails, that promise still fulfills: the error is logged, queued callbacks do not run, and `LOAD` continues.
+
+`getGuard` tokens can be watched with `observe` / `unobserve`. Changing `guard.value` drops queued callbacks for that guard and notifies observers. `observe(..., { once: true })` removes the observer after the first change. On the server those guards live on the request store (`lazyCaches`) and `getGuard` throws without a [context](contexts.md).
 
 ### Naming notes
 

@@ -120,7 +120,7 @@ Up.App.remove('heroEl')
 Up.App.addWait(document.fonts.ready)
 ```
 
-`LOAD` also waits on static-file readiness after `LIFE`. `addWait` is client-only: on the server the first call logs a warning and later calls are no-ops.
+`LOAD` also waits on static-file readiness after `LIFE`. A rejected `addWait` promise is logged and does not cancel `LOAD`. `addWait` is client-only: on the server the first call logs a warning and later calls are no-ops.
 
 ### Minimal page pattern
 
