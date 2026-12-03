@@ -71,7 +71,7 @@ Plugins with a **peer** need that package installed — see the [FAQ](faq.md#mis
 
 ### Lazy plugins
 
-**Lazy** plugins load their heavy dependency on first real use (e.g. first `workspace` / first `LIFE`), not at `Up.set`. Scroll, Anime, and Synthra are lazy; their peers (`lenis`, `gsap`, `three`) are only imported at that point — through the plugin, not via a direct app import.
+**Lazy** plugins load their heavy dependency on first real use (first `workspace`, not at `Up.set`). Scroll, Anime, and Synthra are lazy; their peers (`lenis`, `gsap`, `three`) are only imported at that point — through the plugin, not via a direct app import. Scroll’s shared Lenis instance starts in `drive()` (`autodrive` calls it on the first `LIFE`) — [Scroll](plugins/scroll.md).
 
 Until that first load **and** the Thread flush of queued `workspace` callbacks both finish, further `workspace` / `sub` calls stay queued (including calls made during the flush). Only then is `workspace` rewritten to a sync fast-path. The promise returned by `workspace` (and registered with `App.addWait`) covers load **and** flush.
 
@@ -106,4 +106,4 @@ Authoring custom plugins / subclassing: use the same symbol protocol as built-in
 ## See also
 
 - [Getting started](getting-started.md) · [Concepts](concepts.md) · [Recipes](recipes.md)  
-- [Core](core.md) · [Initializers](initializers.md) · [FAQ](faq.md)  
+- [Core](core.md) · [Initializers](initializers.md) · [FAQ](faq.md)

@@ -262,7 +262,7 @@ With Lenis: [Scroll — Going further](scroll.md#with-anime--scrolltrigger).
 - Lazy timing: first `workspace` / `sub` loads GSAP, queues callbacks, flushes them on `Up.Thread`, then installs the sync fast-path; the returned promise / `App.addWait` covers load **and** flush.  
 - `spread` schedules a flow generator on Thread (stored on the workspace): one `sub` per step, then resolves from the last `sub` return value (Lazy `WAIT` while loading, otherwise immediate).  
 - Clock: GSAP’s ticker drives `Up.Thread`, or — if Thread already has an external ticker — GSAP sleeps and `gsap.updateRoot` runs as a forever Thread task on **`MAX_FLAG` (`32768`)** (after drivers, modifiers, and lower-flag tasks).  
-- With **Scroll** enabled, Lenis arms flag `32` so ScrollTrigger modifiers stay in sync without a manual Lenis `scroll` listener.  
+- With **Scroll** enabled, Lenis arms flag `32` after `Up.Scroll.drive()` (or `autodrive`) so ScrollTrigger modifiers stay in sync without a manual Lenis `scroll` listener.  
 - `unsub` cancels that key’s `spread` Thread tasks, runs `cleaningStack` in reverse, then `ctx.revert()`.  
 - Helpers created inside `sub` push destroyers onto `workspace.cleaningStack`.  
 - **`Timeline` refresh gate:** track/`eUpdate` handling is deferred until the first ScrollTrigger `onRefresh` has rebuilt bounds (tracks added before `set()` start at `[0, 0]`). If GSAP already advanced scrub progress during that first refresh, Timeline catch-up runs right after `eRefresh` so skipped leave/enter stay consistent on history restore.
