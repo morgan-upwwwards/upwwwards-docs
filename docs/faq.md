@@ -98,7 +98,7 @@ Expected: default tasks are **flow** (one-shot). For every frame, `Up.Thread.mar
 
 ### Memory leaks after navigation
 
-Always **unsub** with the **same function references** you passed to `Event.sub` / `Adapter.sub` / `Thread.sub` / `Observer.sub` / `Anime.unsub(key)` — including Event handlers registered with `{ once: true }` if you tear down early. Cancel `Wait.throttle` / `debounce` wrappers with `Wait.cancel`.
+Always tear down subscriptions when navigating away: **same function references** for `Event.sub` / `Adapter.sub` / `Thread.sub` (and Event handlers registered with `{ once: true }` if you leave early). `Observer.unsub` by default stops the kind for the element without matching the callback (`anonymous: true` needs the same reference). `Anime.unsub(key)` closes by **workspace key**, not by function identity. Cancel `Wait.throttle` / `debounce` wrappers with `Wait.cancel`.
 
 ### How do I run an Event handler only once?
 

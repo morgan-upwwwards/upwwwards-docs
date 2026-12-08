@@ -87,7 +87,7 @@ Optional.
 
 - The first `workspace` (including the one inside `drive()`) imports `lenis` and stores the constructor on the bucket. It does not create the shared instance.  
 - `drive()` builds that instance from `lenisOptions`, forces `autoRaf: false`, and subscribes to **`LOAD`**. If `LOAD` has already started, the handler runs immediately. That handler registers the Thread **driver** (`raf`). Lenis `scroll` arms flag `32`. The method then forwards later callbacks to the current `workspace`, so a second call does not construct another instance (`driver` is not reconfigurable).  
-- If the Lenis import fails, the `workspace` promise still fulfills (the error is logged, `App.wait` continues) and `drive` is restored because the plugin `STATUS` stayed below `1`. The same restore happens when the guard drops the setup callback before it runs.  
+- If the Lenis import fails, the `workspace` promise still fulfills (the error is logged, `App.addWait` continues) and `drive` is restored because the plugin `STATUS` stayed below `1`. The same restore happens when the guard drops the setup callback before it runs.  
 - With **`autodrive: true`**, the first **`LIFE`** calls `drive()` on the live class (`Up.patch`).  
 - Lazy timing: queued `workspace` callbacks flush on `Up.Thread` after load; sync fast-path only after that flush (returned promise / `App.addWait` cover both). A failed import does not reject that promise.  
 - The config type drops `wrapper`, `content`, `eventsTarget`, and function options (`easing`, `prevent`, `virtualScroll`), because this object is `JSON.stringify`'d into the virtual module.  

@@ -241,10 +241,10 @@ function onResize(entry: ResizeObserverEntry) {
 }
 
 Up.Observer.sub(el, [['RESIZE', onResize]])
-Up.Observer.unsub(el, [['RESIZE', onResize]])
+Up.Observer.unsub(el, [['RESIZE', onResize]]) // default: stops RESIZE for `el` (callback ignored)
 ```
 
-[Observer](plugins/observer.md).
+[Observer](plugins/observer.md) — use `anonymous: true` when several callbacks share one element/kind.
 
 ### Synthra page-scoped scene
 

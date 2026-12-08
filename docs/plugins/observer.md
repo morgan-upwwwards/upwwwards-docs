@@ -37,7 +37,7 @@ Up.Observer.sub(element, [
 Up.Observer.unsub(element, [['RESIZE', onResize]])
 ```
 
-Always **`unsub` with the same callback references** when the element or component goes away (same rule as `Event.sub`).
+Always **`unsub` when the element or component goes away** — observation does not stop when the node leaves the DOM. By default (`anonymous = false`), `unsub` stops that kind for the element **regardless of callback**; matching the same function reference only matters with `anonymous: true` (Going further).
 
 ### Kinds at a glance
 
@@ -61,6 +61,17 @@ Recipe: [recipes — Observer](../recipes.md#observer-resize).
 - `INTERSECTION`: no options — one shared observer with browser defaults (viewport root, threshold `0`).
 - `RESIZE`: avoid observing **inline** elements (ResizeObserver does not report them usefully).
 
+### `anonymous`
+
+Third argument on `sub` / `unsub` (default `false`). Must match between subscribe and unsubscribe.
+
+| `anonymous` | `sub` | `unsub` |
+| --- | --- | --- |
+| `false` (default) | One callback per element and kind (a later `sub` replaces it) | Stops that kind for the element, whatever the callback |
+| `true` | Several callbacks per element and kind | Removes only the matching callback; observation stops when none remain |
+
+When adding a callback to an existing anonymous observation, the new ticket’s options are ignored — the first subscription’s options keep applying.
+
 ---
 
 ## Under the hood
@@ -72,6 +83,7 @@ Recipe: [recipes — Observer](../recipes.md#observer-resize).
 - One native observer instance **per kind** for the whole app; callbacks are stored in a `WeakMap` per element.  
 - Internal dispatch order per batch: `MUTATION` → `INTERSECTION` → `RESIZE`.  
 - `MUTATION` has no `unobserve`: unsubscribing disconnects and re-observes remaining elements from an internal history map.  
+- Pending `Wait` wrappers (debounce / throttle / frame) on the callback are cancelled on `unsub`.  
 
 ---
 

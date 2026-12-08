@@ -71,7 +71,7 @@ Optional.
 - **Nuxt** — h3 cookie helpers on the current request event (`getCookie` / `setCookie` / `deleteCookie`).  
 - **SvelteKit** — `event.cookies` for the duration of `resolve`.  
 - **Store.** Every request starts with `cache` (App) and `cookies` (SvelteKit `Cookies`, or the h3 wrapper with Nuxt). Plugins attach the rest on first use: `screenStore` (Screen), `transmitterManager` (Transmitter), `lazyCaches` (Lazy). Other string keys are allowed.  
-- **`lazyCaches`.** One map per lazy plugin (`Scroll`, `Anime`, `Synthra`), then one entry per `getGuard()` token: queued `workspace` callbacks and `observe` registrations. Changing `guard.value` drops that guard’s queued callbacks and notifies its observers. The map is request-scoped, so concurrent SSR requests do not share guards.  
+- **`lazyCaches`.** One map per lazy plugin (`Scroll`, `Anime`, `Synthra`), then one entry per `getGuard()` token: queued `workspace` callbacks and `observe` registrations. Setting `guard.value` to a **falsy** value while the Lazy `QUEUE` is still active drops that guard’s queued callbacks; observers are notified on every `value` change. After the sync fast-path, only call-time checks remain. The map is request-scoped, so concurrent SSR requests do not share guards.  
 - **Installation.** Importing `upwwwards/contexts/nuxt` or `…/sveltekit` installs the server implementation once, on `globalThis`. A later import reuses it.
 
 ---

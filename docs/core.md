@@ -288,7 +288,7 @@ Low-level symbol keys: [advanced/symbols](advanced/symbols.md).
 
 ### `Up.patch(PluginClass)`
 
-Replace a registered plugin with a **direct subclass** before `Up.set` (subclass `[construct]` is **not** re-run):
+Swap a registered plugin for a **direct subclass** so `Up.<NAME>` and later lifecycle calls use the subclass:
 
 ```ts
 import Scroll from 'upwwwards/plugins/Scroll'
@@ -299,7 +299,10 @@ Up.patch(MyScroll)
 Up.set(adapterConfig)
 ```
 
-Matches when the registered class is the direct parent of `PluginClass`, or is already `PluginClass` (safe to call again). Otherwise warns and does nothing.
+- **Match:** succeeds when the registered class is the **direct** parent of `PluginClass`, or is already `PluginClass` (idempotent). Otherwise warns and does nothing. Matching uses class **identity** (`===`): a second physical copy of the same plugin module (duplicate SSR / bundler graph) will not match and only warns.  
+- **Timing:** call after `Up[construct]` has filled the plugin list (the Vite virtual module does that). Call **before `Up.set`** if the subclass overrides `[set]`.  
+- **What is replaced:** only the live class pointer on the registered wrap. Plugin **config** is untouched; the subclass’s `[construct]` is **not** re-run (the original already ran).  
+- **Authoring:** in public methods use `this` for own static state / rewritten APIs; in `#` private methods reach the live class via `Up.<NAME>` (built-ins use a typed `_Up` alias). Hard-coding the base class name for `STATUS` / `BUCKET` / `workspace` / `drive` after a patch reads the wrong class.
 
 Deep imports exist for Transmitter / Scroll / Anime / Puppeteer / Synthra — not for Observer / Screen (barrel `upwwwards/plugins` only). See [compatibility — exports](compatibility.md#package-exports).
 

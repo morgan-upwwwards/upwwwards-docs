@@ -34,6 +34,7 @@ Up.Transmitter.unsub(ticket) // only `channel` is read
 
 - One receiver per channel; a new `sub` replaces the previous.  
 - `sub` / `getState` / `isOnline` / `broadcast` / `unsub` work on **server and client**. On SSR, wire the [context](../contexts.md); channels stay **request-scoped** (`sub` and `broadcast` must share the same request).  
+- `broadcast` throws if the channel does not exist or is closed (and on the server when no context is active).  
 - Await async `broadcast` results before the SSR request ends.
 
 Recipe: [recipes — Transmitter](../recipes.md#transmitter-channel).
@@ -89,6 +90,7 @@ declare module 'upwwwards/plugins/Transmitter'
 > ⬛ **Under the hood** — internals / debug. Safe to skip.
 
 - Sync receivers run immediately. Native `async` functions get a serialized async broadcaster (`deadline` supported). A sync function that *returns* a `Promise` still uses the sync path.  
+- `broadcast` throws when the channel is missing or closed (`DOES NOT EXIST` / `IS CLOSED`).  
 - Extra ticket fields on `unsub` are ignored (only `channel` is read).  
 - `Transmitter.Config<TAsync, TMessage, TReturnCases>` — `returnCases` may be a plain type or `Transmitter.Switch<…>` when the return depends on the message key.  
 - **Channel map:** browser singleton; SSR → `Context.STORE.transmitterManager` (one `Map` per request). Without a context on the server, APIs throw.

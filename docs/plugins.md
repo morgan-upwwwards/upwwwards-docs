@@ -61,7 +61,7 @@ Up.Screen.get('M')
 
 Plugins with a **peer** need that package installed — see the [FAQ](faq.md#missing-peer-gsap--lenis--three).
 
-> **Warning:** for lazy peers (`gsap`, `lenis`, `three`), install the package but **do not** `import` it at runtime yourself (TypeScript `import type` is fine). Use only the plugin APIs (`Up.Anime`, `Up.Scroll`, `Up.Synthra`, …) so Vite keeps the optimized lazy graph. Access is asynchronous until the first load and its callback-queue flush both finish.
+> **Warning:** for lazy peers (`gsap`, `lenis`, `three`), install the package but **do not** `import` it at runtime yourself (TypeScript `import type` is fine). Use only the plugin APIs (`Up.Anime`, `Up.Scroll`, `Up.Synthra`, …) so Vite keeps the optimized lazy graph. `workspace` stays asynchronous until the first load and its callback-queue flush both finish (Anime `sub` becomes sync earlier — [Lazy plugins](#lazy-plugins)).
 
 ---
 
@@ -73,9 +73,11 @@ Plugins with a **peer** need that package installed — see the [FAQ](faq.md#mis
 
 **Lazy** plugins load their heavy dependency on first real use (first `workspace`, not at `Up.set`). Scroll, Anime, and Synthra are lazy; their peers (`lenis`, `gsap`, `three`) are only imported at that point — through the plugin, not via a direct app import. Scroll’s shared Lenis instance starts in `drive()` (`autodrive` calls it on the first `LIFE`) — [Scroll](plugins/scroll.md).
 
-Until that first load **and** the Thread flush of queued `workspace` callbacks both finish, further `workspace` / `sub` calls stay queued (including calls made during the flush). Only then is `workspace` rewritten to a sync fast-path. The promise returned by `workspace` (and registered with `App.addWait`) covers load **and** flush. If the import fails, that promise still fulfills: the error is logged, queued callbacks do not run, and `LOAD` continues.
+Until that first load **and** the Thread flush of queued `workspace` callbacks both finish, further `workspace` calls stay queued (including calls made during the flush). Only then is `workspace` rewritten to a sync fast-path. The promise returned by `workspace` (and registered with `App.addWait`) covers load **and** flush. If the import fails, that promise still fulfills: the error is logged, queued callbacks do not run, and `LOAD` continues.
 
-`getGuard` tokens can be watched with `observe` / `unobserve`. Changing `guard.value` drops queued callbacks for that guard and notifies observers. `observe(..., { once: true })` removes the observer after the first change. On the server those guards live on the request store (`lazyCaches`) and `getGuard` throws without a [context](contexts.md).
+**Anime `sub`** is special: on the first flushed `workspace` callback it rewrites itself to a sync path, so later `sub` calls during that same flush run immediately (they no longer go through the Lazy queue / `$guard` / `lazy`). Pass `lazy: true` on `workspace` / `sub` to queue without starting the peer load.
+
+`getGuard` tokens can be watched with `observe` / `unobserve`. Setting `guard.value` to a **falsy** value while the Lazy `QUEUE` is still active drops that guard’s queued callbacks; observers are notified whenever `value` changes. After the sync fast-path (queue cleared), only call-time checks remain. `observe(..., { once: true })` removes the observer after the first change. On the server those guards live on the request store (`lazyCaches`) and `getGuard` throws without a [context](contexts.md).
 
 ### Naming notes
 

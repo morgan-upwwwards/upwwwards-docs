@@ -54,6 +54,8 @@ Optional catalog.
 | `QUEUE` / `CACHE` / `WAIT` | Lazy plugin pending callbacks / guards / load+flush promise |
 | `BUCKET` | Lazy plugin storage for loaded modules / instances |
 
+After **`Up.patch`**, read/write these through `this` in public static methods and through `Up.<NAME>` (or a typed `_Up` alias) from `#` private methods — not the hard-coded base class — so subclass own-property state and rewritten APIs (`workspace`, `drive`, …) stay on the live class. See [core — Up.patch](../core.md#uppatchpluginclass).
+
 ### Thread / plugins
 
 | Symbol | Role |
@@ -71,7 +73,7 @@ Optional catalog.
 Optional.
 
 - Do not re-call `construct` / `set` from app code; the Vite virtual module and `Up.set` already do.  
-- Patching: import the symbol and override carefully — you own the risk under the [LICENSE](license.md).  
+- Subclass / `Up.patch` authors: prefer `this` / `Up.<NAME>` for non-`#` static access (see Runtime state above); overriding symbol hooks carefully is still at your own risk under the [LICENSE](license.md).  
 - Prefer documenting public behavior in [core](../core.md) / [plugins](../plugins.md) over relying on symbols.
 
 ---
